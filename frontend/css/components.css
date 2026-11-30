@@ -987,6 +987,74 @@ dialog.studio-dialog::backdrop {
   border: 1px solid var(--border-subtle);
 }
 
+/* Credits Footer */
+.studio-credits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding: 16px 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.credits-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.credits-label {
+  padding: 2px 7px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.credits-author {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.credits-author strong {
+  color: var(--text-primary);
+}
+
+.credits-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.credit-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.credit-link:hover {
+  background: var(--accent-solid);
+  color: var(--text-inverse);
+  border-color: var(--accent-solid);
+}
+
 /* Mobile Bottom Nav (Hidden on Laptop) */
 .mobile-nav {
   display: none;

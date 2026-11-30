@@ -1,6 +1,9 @@
-# NameArt Studio
+# NameArt
 
-Monochrome typographic portrait studio with a modular **Frontend + Backend** architecture, responsive laptop and mobile navigation, and real-time canvas animation/video export.
+Monochrome typographic portrait engine with a modular **Frontend + Backend** architecture, responsive laptop and mobile navigation, and real-time canvas animation/video export.
+
+- **Live App:** https://amparish-az.github.io/name-art/
+- **Author:** Amparish S ([GitHub](https://github.com/Amparish-AZ) · [LinkedIn](https://www.linkedin.com/in/amparish-s-3aaa5a327/))
 
 ## Architecture
 

@@ -11,7 +11,7 @@ const DEFAULT_LOCAL_PRESETS = [
   {
     id: "preset-noir",
     name: "Noir Monochrome",
-    word: "AMPARISH",
+    word: "NAMEART",
     mode: "mono",
     format: "720x1280",
     bg: "#000000",

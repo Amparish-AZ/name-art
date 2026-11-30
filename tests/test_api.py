@@ -45,7 +45,8 @@ class ApiIntegrationTests(unittest.IsolatedAsyncioTestCase):
         index_resp = await self.client.get("/")
         self.assertEqual(index_resp.status, 200)
         html = await index_resp.text()
-        self.assertIn("NameArt Studio", html)
+        self.assertIn("NameArt", html)
+        self.assertIn("Amparish S", html)
 
     async def test_process_endpoint(self) -> None:
         form = FormData()

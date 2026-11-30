@@ -3,7 +3,7 @@
  */
 
 const initialState = {
-  word: "AMPARISH",
+  word: "NAMEART",
   mode: "mono",
   format: "720x1280",
   bg: "#000000",

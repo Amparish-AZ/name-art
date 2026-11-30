@@ -16,7 +16,7 @@ from backend.models import GalleryCreate, PresetCreate
 DEFAULT_PRESETS: list[dict[str, Any]] = [
     {
         "name": "Noir Monochrome",
-        "word": "AMPARISH",
+        "word": "NAMEART",
         "mode": "mono",
         "format": "720x1280",
         "bg": "#000000",
