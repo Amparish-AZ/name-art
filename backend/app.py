@@ -54,7 +54,17 @@ def create_app(
     async def serve_index(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(static_root / "index.html")
 
+    def make_static_handler(path: Path) -> web.Handler:
+        async def _serve(_req: web.Request) -> web.FileResponse:
+            return web.FileResponse(path)
+
+        return _serve
+
     app.router.add_get("/", serve_index)
+    for asset_name in ("robots.txt", "sitemap.xml", "favicon.svg", "og-image.png"):
+        asset_path = static_root / asset_name
+        if asset_path.exists():
+            app.router.add_get(f"/{asset_name}", make_static_handler(asset_path))
     if static_root.exists():
         app.router.add_static("/css", static_root / "css", show_index=False)
         app.router.add_static("/js", static_root / "js", show_index=False)

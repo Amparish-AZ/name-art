@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://name-art.pages.dev/sitemap.xml

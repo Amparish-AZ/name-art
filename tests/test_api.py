@@ -47,6 +47,15 @@ class ApiIntegrationTests(unittest.IsolatedAsyncioTestCase):
         html = await index_resp.text()
         self.assertIn("NameArt", html)
         self.assertIn("Amparish S", html)
+        self.assertIn("application/ld+json", html)
+
+        robots_resp = await self.client.get("/robots.txt")
+        self.assertEqual(robots_resp.status, 200)
+        self.assertIn("https://name-art.pages.dev/sitemap.xml", await robots_resp.text())
+
+        sitemap_resp = await self.client.get("/sitemap.xml")
+        self.assertEqual(sitemap_resp.status, 200)
+        self.assertIn("https://name-art.pages.dev/", await sitemap_resp.text())
 
     async def test_process_endpoint(self) -> None:
         form = FormData()
