@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>NameArt Studio — Monochrome Typographic Portrait Engine</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+  <!-- Global Top Navigation Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">NA</div>
+      <div class="brand-title">
+        <span class="brand-name">NameArt Studio</span>
+        <span class="brand-sub">Typographic Portrait Architecture</span>
+      </div>
+    </div>
+
+    <nav class="primary-nav" aria-label="Primary sections">
+      <button type="button" class="nav-link is-active" data-view="studio">Studio</button>
+      <button type="button" class="nav-link" data-view="presets">Presets</button>
+      <button type="button" class="nav-link" data-view="gallery">
+        Gallery <span class="nav-badge" id="galleryCount">0</span>
+      </button>
+      <button type="button" class="nav-link" data-view="export">Export</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="status-pill" id="apiStatus" title="Engine mode">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">CHECKING</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- VIEW 1: STUDIO WORKSPACE -->
+    <section class="page-view is-active" id="view-studio" aria-labelledby="studioHeading">
+      <header class="view-header">
+        <div class="view-heading">
+          <span class="view-eyebrow">01 // WORKSPACE</span>
+          <h1 class="view-title" id="studioHeading">Typographic Portrait Studio</h1>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-sm" id="loadSample">Try Sample</button>
+          <label class="btn btn-primary btn-sm">
+            Upload Photo
+            <input type="file" id="headerFile" accept="image/*" hidden>
+          </label>
+        </div>
+      </header>
+
+      <div class="studio-layout">
+        <!-- Mount point for shared live Stage -->
+        <div class="stage-mount" id="studioStageMount">
+          <div class="stage-column" id="stageCard">
+            <div class="stage-telemetry">
+              <div class="telemetry-group">
+                <span class="telemetry-item">FRAME <strong id="metaResolution">720 × 1280</strong></span>
+                <span class="telemetry-item">GRID <strong id="metaGrid">72 × 85</strong></span>
+                <span class="telemetry-item">ENGINE <strong id="metaEngine">READY</strong></span>
+              </div>
+              <button type="button" class="btn btn-sm" id="replay" disabled>↻ Replay</button>
+            </div>
+
+            <div class="stage-frame" id="stage">
+              <canvas id="cv" width="720" height="1280"></canvas>
+              <div class="empty-state" id="empty">
+                <div class="empty-icon">Aa</div>
+                <h2>Drop Portrait or Select Source</h2>
+                <p>
+                  High-contrast lighting yields sharpest typographic relief.
+                  Configure typography, motion, presets, and video export across views.
+                </p>
+                <div class="empty-actions">
+                  <label class="btn btn-primary">
+                    Upload Photo
+                    <input type="file" id="emptyFile" accept="image/*" hidden>
+                  </label>
+                  <button type="button" class="btn" id="loadSampleEmpty">Try Sample Portrait</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabbed Inspector (One focused section at a time) -->
+        <aside class="inspector-panel">
+          <div class="inspector-tabs" role="tablist" aria-label="Studio controls">
+            <button type="button" class="inspector-tab is-active" role="tab" aria-selected="true" data-tab="source">Source</button>
+            <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-tab="typography">Text</button>
+            <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-tab="appearance">Look</button>
+            <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-tab="motion">Motion</button>
+          </div>
+
+          <!-- Sub-panel: Source -->
+          <div class="inspector-pane is-active" id="tab-source" role="tabpanel">
+            <div class="pane-header">
+              <h2>Image Source &amp; Framing</h2>
+              <p>Upload a portrait, capture a selfie, or drag and drop onto the stage.</p>
+            </div>
+            <div class="row">
+              <label class="btn btn-primary btn-flex">
+                Upload Photo
+                <input type="file" id="file" accept="image/*" hidden>
+              </label>
+              <label class="btn btn-flex">
+                Take Selfie
+                <input type="file" id="cam" accept="image/*" capture="user" hidden>
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">Zoom <b class="field-value" id="zv">1.0×</b></span>
+              <input type="range" id="zoom" min="10" max="30" value="10">
+            </label>
+            <label class="field">
+              <span class="field-label">Vertical Focus <b class="field-value" id="fv">40%</b></span>
+              <input type="range" id="focus" min="0" max="100" value="40">
+            </label>
+          </div>
+
+          <!-- Sub-panel: Typography -->
+          <div class="inspector-pane" id="tab-typography" role="tabpanel">
+            <div class="pane-header">
+              <h2>Typographic Matrix</h2>
+              <p>Characters repeat sequentially across the portrait luminance grid.</p>
+            </div>
+            <label class="field">
+              <span class="field-label">Portrait Text</span>
+              <input type="text" id="word" value="AMPARISH" maxlength="40" autocomplete="off" placeholder="Type your name or phrase">
+            </label>
+            <p class="hint">Spaces automatically render as middle dots (·) for continuous density.</p>
+          </div>
+
+          <!-- Sub-panel: Appearance -->
+          <div class="inspector-pane" id="tab-appearance" role="tabpanel">
+            <div class="pane-header pane-header-row">
+              <div>
+                <h2>Monochrome &amp; Tone</h2>
+                <p>Tune contrast, ink mode, and output dimensions.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="swapColors">Invert B/W</button>
+            </div>
+            <div class="row">
+              <label class="field">
+                <span class="field-label">Ink Mode</span>
+                <select id="mode">
+                  <option value="mono" selected>Single Ink (B&amp;W)</option>
+                  <option value="color">Full Color</option>
+                  <option value="neon">Neon Phosphor</option>
+                  <option value="amber">Amber CRT</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Format</span>
+                <select id="fmt">
+                  <option value="720x1280" selected>Reel 9:16</option>
+                  <option value="800x800">Square 1:1</option>
+                  <option value="960x720">Landscape 4:3</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <span class="field-label">Background</span>
+                <div class="color-field">
+                  <input type="color" id="bg" value="#000000" aria-label="Background color">
+                  <span class="color-hex" id="bgHex">#000000</span>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">Ink (Single)</span>
+                <div class="color-field">
+                  <input type="color" id="ink" value="#ffffff" aria-label="Single ink color">
+                  <span class="color-hex" id="inkHex">#FFFFFF</span>
+                </div>
+              </div>
+            </div>
+
+            <label class="field">
+              <span class="field-label">Letter Size <b class="field-value" id="dv">10px</b></span>
+              <input type="range" id="detail" min="6" max="22" value="10">
+            </label>
+            <label class="field">
+              <span class="field-label">Contrast <b class="field-value" id="cvVal">1.8×</b></span>
+              <input type="range" id="contrast" min="8" max="35" value="18">
+            </label>
+            <label class="field">
+              <span class="field-label">Color Boost <b class="field-value" id="svVal">1.4×</b></span>
+              <input type="range" id="sat" min="5" max="25" value="14">
+            </label>
+
+            <div class="toggle-list" style="margin-top: 12px;">
+              <label class="toggle-item">
+                <span>Invert Luminance</span>
+                <input type="checkbox" id="invert">
+              </label>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Motion -->
+          <div class="inspector-pane" id="tab-motion" role="tabpanel">
+            <div class="pane-header">
+              <h2>Kinetic Motion Layers</h2>
+              <p>Real-time procedural animation overlays and pointer interaction.</p>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <span>Intro Reveal</span>
+                <input type="checkbox" id="mReveal" checked>
+              </label>
+              <label class="toggle-item">
+                <span>Breathing Wave</span>
+                <input type="checkbox" id="mWave" checked>
+              </label>
+              <label class="toggle-item">
+                <span>Shimmer</span>
+                <input type="checkbox" id="mShimmer" checked>
+              </label>
+              <label class="toggle-item">
+                <span>Scanline</span>
+                <input type="checkbox" id="mScan" checked>
+              </label>
+              <label class="toggle-item">
+                <span>Touch Ripple</span>
+                <input type="checkbox" id="mTouch" checked>
+              </label>
+            </div>
+          </div>
+
+          <div class="inspector-footer">
+            <button type="button" class="btn btn-flex" id="quickPng" disabled>Save PNG</button>
+            <button type="button" class="btn btn-primary btn-flex" id="goExport">Export &amp; Video →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PRESETS -->
+    <section class="page-view" id="view-presets" aria-labelledby="presetsHeading">
+      <header class="view-header">
+        <div class="view-heading">
+          <span class="view-eyebrow">02 // PROFILES</span>
+          <h1 class="view-title" id="presetsHeading">Studio Presets</h1>
+          <p class="view-subtitle">Save, manage, and apply monochrome and motion profiles across portraits.</p>
+        </div>
+        <div class="view-actions preset-create-bar">
+          <input type="text" id="presetName" placeholder="New preset name..." maxlength="60">
+          <button type="button" class="btn btn-primary" id="savePreset">Save Current Look</button>
+        </div>
+      </header>
+
+      <div class="presets-grid" id="presetList"></div>
+    </section>
+
+    <!-- VIEW 3: GALLERY -->
+    <section class="page-view" id="view-gallery" aria-labelledby="galleryHeading">
+      <header class="view-header">
+        <div class="view-heading">
+          <span class="view-eyebrow">03 // ARCHIVE</span>
+          <h1 class="view-title" id="galleryHeading">Studio Gallery</h1>
+          <p class="view-subtitle">Saved typographic portrait snapshots stored in your studio archive.</p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-primary" id="saveGalleryHeader" disabled>Save Active Portrait</button>
+        </div>
+      </header>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- VIEW 4: EXPORT & VIDEO -->
+    <section class="page-view" id="view-export" aria-labelledby="exportHeading">
+      <header class="view-header">
+        <div class="view-heading">
+          <span class="view-eyebrow">04 // RENDER &amp; SHARE</span>
+          <h1 class="view-title" id="exportHeading">Export &amp; Motion Capture</h1>
+          <p class="view-subtitle">Capture high-resolution PNG snapshots or animated WebM/MP4 video loops.</p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-sm" id="backToStudio">← Back to Studio</button>
+        </div>
+      </header>
+
+      <div class="export-layout">
+        <div class="stage-mount" id="exportStageMount"></div>
+
+        <div class="export-sidebar">
+          <section class="studio-card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="card-index">A</span> Still Frame Export</h2>
+            </div>
+            <p class="hint" style="margin-top: 0; margin-bottom: 12px;">
+              Export the current canvas frame as a lossless PNG or archive it directly into your Studio Gallery.
+            </p>
+            <div class="row">
+              <button type="button" class="btn btn-primary btn-flex" id="png" disabled>Download PNG</button>
+              <button type="button" class="btn btn-flex" id="saveGallery" disabled>Save to Gallery</button>
+            </div>
+          </section>
+
+          <section class="studio-card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="card-index">B</span> Motion Video Capture</h2>
+            </div>
+            <label class="field">
+              <span class="field-label">Clip Duration</span>
+              <select id="dur">
+                <option value="6">6 Seconds</option>
+                <option value="10" selected>10 Seconds</option>
+                <option value="15">15 Seconds</option>
+                <option value="30">30 Seconds</option>
+              </select>
+            </label>
+            <div class="row" style="margin-top: 12px;">
+              <button type="button" class="btn btn-primary btn-flex btn-record" id="rec" disabled>● Record Video</button>
+            </div>
+            <div class="progress-track" id="bar" style="margin-top: 12px;">
+              <div class="progress-fill" id="barIn"></div>
+            </div>
+            <p class="hint">Keep this tab active while recording. Video encodes directly in your browser at 30fps.</p>
+          </section>
+
+          <section class="studio-card" id="recordedResultCard" hidden>
+            <div class="card-header">
+              <h2 class="card-title"><span class="card-index">C</span> Recorded Clip Ready</h2>
+            </div>
+            <video id="vid" controls playsinline loop autoplay muted class="inline-video"></video>
+            <div class="row" style="margin-top: 12px;">
+              <a class="btn btn-primary btn-flex" id="dl" download="nameart.webm">Download Video</a>
+              <button type="button" class="btn" id="share" style="display: none;">Share</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-nav" aria-label="Mobile sections">
+    <button type="button" class="mobile-nav-btn is-active" data-view="studio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7l7 5-7 5z"/></svg>
+      <span>Studio</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="presets">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Presets</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="gallery">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Gallery</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="export">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      <span>Export</span>
+    </button>
+  </nav>
+
+  <!-- Gallery Lightbox Preview -->
+  <dialog class="studio-dialog" id="lightboxDialog">
+    <div class="dialog-head">
+      <h3 id="lightboxTitle">Artwork Preview</h3>
+      <button type="button" class="btn btn-sm" id="closeLightbox">Close</button>
+    </div>
+    <div class="dialog-body">
+      <img id="lightboxImg" alt="Saved portrait preview" class="lightbox-img">
+      <div class="row" style="margin-top: 12px;">
+        <a class="btn btn-primary btn-flex" id="lightboxDownload" download="nameart.png">Download PNG</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
